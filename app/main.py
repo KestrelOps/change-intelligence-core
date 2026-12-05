@@ -1,5 +1,7 @@
 from flask import Flask
-
+from flask import request
+from scoring.risk_engine import RiskEngine
+risk_engine = RiskEngine()
 app = Flask(__name__)
 
 
@@ -16,6 +18,19 @@ def home():
 def health():
     return {
         "status": "healthy"
+    }
+
+@app.route("/analyze-change", methods=["POST"])
+def analyze_change():
+
+    payload = request.get_json(silent=True)
+
+    risk_score = risk_engine.calculate(payload)
+    return {
+        "status": "success",
+        "change_id": payload.get("change_id"),
+        "risk_score": risk_score,
+        "change": payload
     }
 
 
